@@ -1,4 +1,9 @@
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -88,8 +93,22 @@ public class NumberTriangle {
      *
      */
     public int retrieve(String path) {
-        // TODO implement this method
-        return -1;
+        // handle null path defensively
+        if (path == null || path.length() == 0) {
+            return this.root;
+        }
+
+        NumberTriangle cur = this;
+        for (int i = 0; i < path.length(); i++) {
+            char c = path.charAt(i);
+            if (c == 'l') {
+                cur = cur.left;
+            } else if (c == 'r') {
+                cur = cur.right;
+            }
+        }
+
+        return cur.root;
     }
 
     /** Read in the NumberTriangle structure from a file.
@@ -109,24 +128,41 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
-
-        // will need to return the top of the NumberTriangle,
-        // so might want a variable for that.
         NumberTriangle top = null;
+        List<NumberTriangle> prevRow = null;
 
         String line = br.readLine();
         while (line != null) {
+            if (line.trim().isEmpty()) {
+                line = br.readLine();
+                continue;
+            }
+            
+            String[] parts = line.trim().split("\\s+");
+            List<NumberTriangle> currentRow = new ArrayList<>();
+            for (String p : parts) {
+                int val = Integer.parseInt(p);
+                currentRow.add(new NumberTriangle(val));
+            }
 
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
+            if (top == null && !currentRow.isEmpty()) {
+                top = currentRow.get(0);
+            }
 
-            // TODO process the line
+            if (prevRow != null) {
+                for (int i = 0; i < prevRow.size(); i++) {
+                    NumberTriangle parent = prevRow.get(i);
+                    parent.setLeft(currentRow.get(i));
+                    parent.setRight(currentRow.get(i + 1));
+                }
+            }
 
-            //read the next line
+            prevRow = currentRow;
+
+            // read next line
             line = br.readLine();
         }
+
         br.close();
         return top;
     }
